@@ -1076,7 +1076,7 @@
 
         <div id="pairingStartSection" style="display: flex; flex-direction: column; gap: 10px;">
             <div style="display: flex; gap: 8px;">
-                <input type="text" id="tvIpInput" class="search-input" value="192.168.0.107" placeholder="TV IP Address" style="background: #11141a; border: 1px solid #333d52; border-radius: 8px;">
+                <input type="text" id="tvIpInput" class="search-input" value="192.168.10.4" placeholder="TV IP Address" style="background: #11141a; border: 1px solid #333d52; border-radius: 8px;">
                 <button class="m-btn m-btn-secondary" onclick="updateTvIp()" style="flex: 0 0 70px;">Save</button>
             </div>
             <button class="m-btn" style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #34d399;" onclick="autoDiscoverTv()">
@@ -1621,7 +1621,6 @@
         }
         const scanBtnText = document.getElementById('scanBtnText');
         if (scanBtnText) scanBtnText.textContent = 'Find TV';
-        alert(msg);
         checkStatus();
     };
 

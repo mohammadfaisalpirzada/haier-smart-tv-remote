@@ -3,7 +3,7 @@ title Haier Smart TV Remote Web App
 echo ===================================================
 echo           Haier Smart TV PC Remote
 echo ===================================================
-echo TV IP: 192.168.0.107
+echo TV IP: Auto-Detect / Saved (Default 192.168.10.4)
 echo Starting server on http://localhost:5000 ...
 echo.
 

@@ -23,7 +23,29 @@ logger = logging.getLogger("HaierRemoteServer")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CERT_PATH = os.path.join(BASE_DIR, "cert.pem")
 KEY_PATH = os.path.join(BASE_DIR, "key.pem")
-DEFAULT_TV_IP = "192.168.0.107"
+CONFIG_PATH = os.path.join(BASE_DIR, "tv_config.json")
+DEFAULT_TV_IP = "192.168.10.4"
+
+
+def load_saved_tv_ip() -> str:
+    try:
+        if os.path.exists(CONFIG_PATH):
+            with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                ip = str(data.get("tv_ip", "")).strip()
+                if ip:
+                    return ip
+    except Exception:
+        pass
+    return DEFAULT_TV_IP
+
+
+def save_tv_ip(ip: str):
+    try:
+        with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump({"tv_ip": ip.strip()}, f, indent=2)
+    except Exception as e:
+        logger.warning(f"Could not save TV IP to config: {e}")
 
 def get_local_ip():
     try:
@@ -56,6 +78,7 @@ class TVManager:
         self.is_muted: Optional[bool] = None
         self.current_app: Optional[str] = None
         self._lock = asyncio.Lock()
+        self._auto_scanned_on_boot = False
 
     def _setup_remote(self):
         if self.remote is not None:
@@ -102,16 +125,21 @@ class TVManager:
                 self.needs_pairing = False
                 self.last_error = None
                 self.remote.keep_reconnecting(self._on_invalid_auth)
+                save_tv_ip(self.host)
                 logger.info(f"Successfully connected to TV at {self.host}")
             except InvalidAuth:
                 self.connected = False
                 self.needs_pairing = True
                 self.last_error = "Device needs pairing"
+                save_tv_ip(self.host)
                 logger.warning("TV authentication needed. Pairing required.")
             except CannotConnect as e:
                 self.connected = False
                 self.last_error = f"Cannot connect to TV at {self.host}: {e}"
                 logger.error(self.last_error)
+                if not self._auto_scanned_on_boot:
+                    self._auto_scanned_on_boot = True
+                    asyncio.create_task(self._auto_discover_and_connect())
             except Exception as e:
                 self.connected = False
                 self.last_error = str(e)
@@ -199,10 +227,22 @@ class TVManager:
             logger.error(f"Error launching app {app_link}: {e}")
             raise e
 
+    async def _auto_discover_and_connect(self):
+        logger.info("Saved TV IP unreachable; running automatic LAN discovery...")
+        loop = asyncio.get_event_loop()
+        devices = await loop.run_in_executor(None, scan_local_network_for_tvs)
+        if devices:
+            best_ip = devices[0]["ip"]
+            if best_ip != self.host:
+                logger.info(f"Auto-discovered TV at {best_ip}; switching host and connecting...")
+                self.set_host(best_ip)
+                await self.init_connection()
+
     def set_host(self, new_host: str):
         self.host = new_host.strip()
         self.connected = False
         self.needs_pairing = False
+        save_tv_ip(self.host)
 
 def probe_single_ip(ip: str) -> Optional[Dict]:
     # Check common Android TV / Google Cast ports
@@ -265,7 +305,7 @@ def scan_local_network_for_tvs() -> List[Dict]:
 
     return found
 
-tv_mgr = TVManager(DEFAULT_TV_IP)
+tv_mgr = TVManager(load_saved_tv_ip())
 
 # Request Models
 class KeyRequest(BaseModel):

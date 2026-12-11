@@ -37,9 +37,10 @@ class MainActivity : AppCompatActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var remoteTv: AndroidRemoteTv? = null
-    private var currentTvIp = "192.168.0.107"
+    private var currentTvIp = "192.168.10.4"
     private var isConnected = false
     private var needsPairing = false
+    private var autoDiscoveredOnStartup = false
     private var lastError = ""
 
     private val prefs by lazy {
@@ -122,7 +123,7 @@ class MainActivity : AppCompatActivity() {
             Log.e(tag, "Failed to initialize AndroidRemoteContext", e)
         }
 
-        currentTvIp = prefs.getString("last_tv_ip", "192.168.0.107") ?: "192.168.0.107"
+        currentTvIp = prefs.getString("last_tv_ip", "192.168.10.4") ?: "192.168.10.4"
 
         webView = WebView(this)
         setContentView(webView)
@@ -190,11 +191,24 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Log.e(tag, "Error initiating TV connection", e)
                 lastError = e.message ?: "Failed to connect"
+                if (!autoDiscoveredOnStartup) {
+                    autoDiscoveredOnStartup = true
+                    Log.i(tag, "Initial connection failed; running automatic LAN discovery...")
+                    runAutoDiscovery()
+                    return@execute
+                }
                 mainHandler.post {
                     val escaped = JSONObject.quote(lastError)
                     webView.evaluateJavascript("window.onTvError && window.onTvError($escaped);", null)
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized && !isConnected && !needsPairing) {
+            initiateConnection(currentTvIp)
         }
     }
 
@@ -328,7 +342,7 @@ class MainActivity : AppCompatActivity() {
                         "YOUTUBE" -> "https://www.youtube.com"
                         "NETFLIX" -> "https://www.netflix.com"
                         "PRIME", "PRIME_VIDEO" -> "https://app.primevideo.com"
-                        "GOOGLE_PLAY" -> "https://play.google.com/store"
+                        "GOOGLE_PLAY", "MARKET://LAUNCH" -> "https://play.google.com/store"
                         else -> appUrl
                     }
                     remoteTv?.sendAppLink(target)
@@ -359,14 +373,28 @@ class MainActivity : AppCompatActivity() {
             foundIp = currentTvIp
         }
 
-        // Scan subnet IPs if not already found
+        // Scan subnet IPs in parallel if not already found (~1.5s total)
         if (foundIp == null && baseSubnet != null) {
-            for (i in 1..254) {
-                val targetIp = "$baseSubnet.$i"
-                if (checkTvPort(targetIp)) {
-                    foundIp = targetIp
-                    break
+            val scanPool = Executors.newFixedThreadPool(48)
+            try {
+                val futures = (1..254).map { i ->
+                    val targetIp = "$baseSubnet.$i"
+                    scanPool.submit<String?> {
+                        if (checkTvPort(targetIp)) targetIp else null
+                    }
                 }
+                for (future in futures) {
+                    try {
+                        val hit = future.get()
+                        if (hit != null) {
+                            foundIp = hit
+                            break
+                        }
+                    } catch (ignored: Exception) {
+                    }
+                }
+            } finally {
+                scanPool.shutdownNow()
             }
         }
 

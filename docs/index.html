@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haier Smart TV Remote | Master Sahib Educational Series</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #243044;
+      --text: #eef2f8;
+      --muted: #9aa7bd;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 48px 20px 64px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 680px;
+      margin-bottom: 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: #3d4f6d; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    .card p {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+    .steps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .steps h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+    .steps ol {
+      padding-left: 20px;
+      color: var(--muted);
+    }
+    .steps li { margin-bottom: 8px; }
+    .steps strong { color: var(--text); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    footer a { color: #93c5fd; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">v1.0.2 Standalone Android APK &amp; PC Web App</span>
+    <h1>Haier Smart TV Remote</h1>
+    <p class="subtitle">
+      A fast, standalone Wi-Fi remote control built for Haier Android TVs
+      (LE32K6600G / haierATVnippori) using the official Android TV Remote v2 protocol.
+      No PC server required on mobile.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/mohammadfaisalpirzada/haier-smart-tv-remote/releases/latest/download/Haier-Smart-TV-Remote-v1.0.2.apk">
+        Download Android APK (v1.0.2)
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/mohammadfaisalpirzada/haier-smart-tv-remote/releases">
+        All Releases
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/mohammadfaisalpirzada/haier-smart-tv-remote">
+        View Source on GitHub
+      </a>
+    </div>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Fast Auto-Discovery</h2>
+        <p>Parallel subnet scanning locates your Haier TV on the local Wi-Fi in about 1.5 seconds and automatically falls back to discovery if the TV IP changes.</p>
+      </article>
+      <article class="card">
+        <h2>Auto-Reconnect</h2>
+        <p>Remembers your TV IP and automatically reconnects when you switch back to the app, eliminating manual IP re-entry.</p>
+      </article>
+      <article class="card">
+        <h2>Complete TV Controls</h2>
+        <p>Circular D-Pad, Volume and Channel rockers, Power, Input Source, Settings, Google Assistant, QWERTY text input, and YouTube / Netflix / Prime / Google Play shortcuts.</p>
+      </article>
+    </section>
+
+    <section class="steps">
+      <h2>Quick Setup (Android Phone)</h2>
+      <ol>
+        <li>Download and install <strong>Haier-Smart-TV-Remote-v1.0.2.apk</strong> on your Android phone.</li>
+        <li>Ensure your phone and Haier Android TV are on the same Wi-Fi network.</li>
+        <li>Open the app — it automatically connects or scans your network for the TV.</li>
+        <li>On first connection, enter the 6-character pairing code shown on your TV screen.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <span>Master Sahib Educational Series</span>
+      <span>
+        <a href="https://www.youtube.com/@maastersahib">YouTube (@maastersahib)</a>
+        &middot;
+        <a href="https://github.com/mohammadfaisalpirzada/haier-smart-tv-remote">GitHub</a>
+      </span>
+    </footer>
+  </main>
+</body>
+</html>
